@@ -2,11 +2,10 @@
 // x: 0 = left edge, 1 = right edge   y: 0 = top, 1 = bottom.
 //
 // Easiest way to fill these in: open index.html, choose your photo, press C and click
-// your eyes and chin. The page prints the numbers for you to paste here.
+// your eyes and chin. Press D to see the settings and copy the values here.
 // Press D any time to see these shapes drawn over your photo.
 //
-// Your photo itself is NOT stored here. `node tools/embed-photo.js my-photo.jpg`
-// writes it to my-portrait.js, which .gitignore keeps out of the repo.
+// For a local preset, set PORTRAIT_SRC below to an embedded image data URL.
 window.PORTRAIT_SETTINGS = {
   // Eye centres and sizes, used for blinking and eyes that follow the cursor.
   eyes: [
@@ -26,4 +25,4 @@ window.PORTRAIT_SETTINGS = {
   fingers: []
 };
 
-window.PORTRAIT_SRC = "";   // filled in by my-portrait.js (your photo stays on your computer)
+window.PORTRAIT_SRC = "";   // empty opens the local image picker

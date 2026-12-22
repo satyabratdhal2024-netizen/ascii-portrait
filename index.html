@@ -1,28 +1,63 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Animated ASCII Portrait</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCII Portrait</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="portrait" aria-label="An animated portrait drawn with ASCII characters"></canvas>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 3H3v22h4m14-22h4v22h-4M9 19l5-11 5 11m-8-4h6"/></svg>
+      ASCII Portrait
+    </div>
+    <div id="actions" hidden>
+      <button id="open">New image</button>
+      <button class="primary" id="save" title="Save PNG (S)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+        Save PNG
+      </button>
+    </div>
+  </header>
 
-  <!-- Shown only when no photo is embedded yet -->
-  <div id="welcome" hidden>
-    <h1>Animated ASCII Portrait</h1>
-    <p>Turn any photo into a living, breathing portrait made of characters.<br />
-       Your photo stays on your computer: nothing is uploaded.</p>
-    <label class="button">Choose a photo<input id="picker" type="file" accept="image/*" hidden /></label>
-    <p class="small">or drop one anywhere on this page</p>
-  </div>
-
-  <div id="toast" hidden></div>
-
+  <input id="picker" type="file" accept="image/*" hidden>
+  <main>
+    <section id="welcome">
+      <pre id="landscape" aria-hidden="true"></pre>
+      <h1>Turn an image into ASCII</h1>
+      <p>Drop a photo or diagram here, or paste it from your clipboard.</p>
+      <button class="primary" id="choose">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg>
+        Choose image
+      </button>
+      <small>Processed on your device. No uploads.</small>
+    </section>
+    <div id="stage" hidden>
+      <canvas id="portrait" aria-label="Converted image"></canvas>
+    </div>
+    <div id="toast" role="status" hidden></div>
+  </main>
+  <footer id="controls" hidden>
+    <div class="group" aria-label="View" role="group">
+      <button data-mode="ascii" aria-pressed="true">ASCII</button>
+      <button data-mode="diagram" aria-pressed="false">Diagram</button>
+      <button data-mode="original" aria-pressed="false">Original</button>
+    </div>
+    <label id="adjust"><span id="level">Detail</span>
+      <input type="range" id="amount" min="0" max="100" value="60">
+    </label>
+    <div id="tools">
+      <button id="theme" title="Switch background (T)" aria-label="Switch background">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg>
+      </button>
+      <button id="animate" title="Toggle animation (Space)" aria-pressed="false">Animate</button>
+      <button id="eyes" title="Set eye positions (C)" hidden>Set eyes</button>
+    </div>
+  </footer>
   <script src="portrait.js"></script>
-  <!-- Your own photo + settings (created by tools/embed-photo.js, never committed) -->
-  <script src="my-portrait.js" onerror="this.remove()"></script>
+  <!-- To use a private my-portrait.js, add its script tag here locally. -->
   <script src="animated-ascii.js"></script>
 </body>
 </html>
