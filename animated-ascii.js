@@ -293,7 +293,7 @@
   }
 
   function frame(now) {
-    if (!base || document.hidden) return;
+    if (!base || document.hidden || $("sharing").open) return;
     const w = canvas.width, h = canvas.height;
     const t = (now - started) / 1000;
     const split = Math.floor(h * 0.55);
@@ -337,7 +337,7 @@
   }
   document.addEventListener("visibilitychange", () => {
     unschedule();
-    if (base && !document.hidden) frameId = requestAnimationFrame(frame);
+    if (base && !document.hidden && !$("sharing").open) frameId = requestAnimationFrame(frame);
   });
 
   function updateControls() {
@@ -356,6 +356,8 @@
     $("eyes").hidden = !playing && !calibration;
     $("eyes").textContent = calibration ? "Cancel" : "Set eyes";
     $("save").disabled = !!calibration;
+    $("share").disabled = !!calibration || debug;
+    $("history").hidden = ready || !sharing.hasLinks();
     $("toast").classList.toggle("guidance", !!calibration);
   }
 
@@ -463,12 +465,13 @@
   // Keep only one bounded working image. Object URLs avoid base64 copies.
   // Queue just the latest request so drops cannot start concurrent decodes.
   async function load(file) {
-    if (!file) return;
+    if (!file || $("sharing").open) return;
     if (typeof file !== "string" && !file.type.startsWith("image/")) {
       notice("Choose an image file such as a JPG or PNG.");
       return;
     }
     if (loading) { pending = file; return; }
+    $("share").disabled = true;
     loading = true;
     const embedded = typeof file === "string";
     const url = embedded ? file : URL.createObjectURL(file);
@@ -515,6 +518,7 @@
       img.removeAttribute("src");
       if (!embedded) URL.revokeObjectURL(url);
       loading = false;
+      $("share").disabled = !!calibration || debug;
       if (pending) {
         const next = pending;
         pending = null;
@@ -573,6 +577,16 @@
     render();
   };
   $("animate").onclick = () => toggleAnimation();
+  const sharing = window.imageSharing({ source, canvas, pause: unschedule, resume() {
+    updateControls();
+    if (base && !document.hidden && !$("sharing").open) frameId = requestAnimationFrame(frame);
+  } });
+  $("history").hidden = !sharing.hasLinks();
+  $("share").onclick = () => {
+    if (loading) return;
+    if (rebuildTimer) render();
+    sharing.start(mode);
+  };
   $("save").onclick = save;
   $("eyes").onclick = calibrate;
   $("toast").onclick = e => { if (!calibration && e.target === $("toast")) notice(""); };
@@ -586,7 +600,7 @@
     else if (base) ripple = { ...pt, time: performance.now() };
   });
   document.addEventListener("keydown", e => {
-    if (!ready || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if ($("sharing").open || !ready || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     switch (e.key.toLowerCase()) {
       case "c": calibrate(); break;
       case "escape": if (calibration) calibrate(); else notice(""); break;

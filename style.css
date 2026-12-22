@@ -111,3 +111,51 @@ input[type=range] { accent-color: var(--accent); cursor: pointer; width: clamp(8
 }
 #toast.guidance { pointer-events: none; }
 button:disabled { opacity: .5; cursor: default; }
+
+/* Image sharing */
+dialog {
+  width: min(440px, 94vw);
+  max-height: 92dvh;
+  padding: 22px;
+  border: 1px solid #343a41;
+  border-radius: 18px;
+  background: #14181d;
+  color: inherit;
+  box-shadow: 0 24px 80px #0009;
+  font-size: 16px;
+}
+dialog::backdrop { background: #040609c9; }
+.dialog-head, .share-actions, .record {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.dialog-head { margin-bottom: 18px; }
+h2 { margin: 0; letter-spacing: -.03em; font-size: 22px; }
+dialog p { font-size: 15px; max-width: none; margin: 15px 0; color: #c3cad1; }
+#closeShare { padding: 0; width: 36px; min-height: 36px; }
+#choices { width: 100%; max-width: none; }
+#choices button { flex: 1; padding: 0 6px; }
+#preview { display: block; background: #07090a; width: 100%; height: min(225px, 28dvh); object-fit: contain; margin-top: 14px; border-radius: 9px; }
+#createLink, #manage, #revoke { width: 100%; margin-top: 14px; }
+#link { font: 14px monospace; padding: 12px; background: #0b0e11; color: white; border: 1px solid #424a52; border-radius: 8px; width: 100%; }
+.share-actions { margin-top: 16px; }
+dialog a { font-size: 15px; text-underline-offset: 4px; color: var(--accent); }
+.remove { color: #ffad9d; background: transparent; border: none; }
+#status { font-size: 14px; margin-top: 12px; color: #e1e7ec; }
+.record { font-size: 14px; padding-block: 10px; border-bottom: 1px solid var(--line); }
+.record small { margin: 0; }
+@media (max-width: 580px) {
+  #save svg { display: block; }
+  #save span, #share svg { display: none; }
+  #save { padding: 0; width: 36px; }
+  #actions { gap: 4px; }
+  header { gap: 4px; padding-inline: 8px; }
+  header:has(#actions:not([hidden])) .brand { font-size: 14px; }
+  .record { gap: 4px; }
+}
+@media (max-width: 355px) {
+  header:has(#actions:not([hidden])) .brand { font-size: 0; gap: 0; }
+  header:has(#actions:not([hidden])) .brand svg { display: block; }
+}

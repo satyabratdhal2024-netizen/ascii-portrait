@@ -13,11 +13,16 @@
       <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 3H3v22h4m14-22h4v22h-4M9 19l5-11 5 11m-8-4h6"/></svg>
       ASCII Portrait
     </div>
+    <button id="history" hidden>My links</button>
     <div id="actions" hidden>
       <button id="open">New image</button>
-      <button class="primary" id="save" title="Save PNG (S)">
+      <button id="save" title="Save PNG (S)" aria-label="Save PNG">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
-        Save PNG
+        <span>Save PNG</span>
+      </button>
+      <button class="primary" id="share">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/></svg>
+        Share
       </button>
     </div>
   </header>
@@ -32,7 +37,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3M7 8l5-5 5 5M4 15v5h16v-5"/></svg>
         Choose image
       </button>
-      <small>Processed on your device. No uploads.</small>
+      <small>Photos stay on your device until you create a link.</small>
     </section>
     <div id="stage" hidden>
       <canvas id="portrait" aria-label="Converted image"></canvas>
@@ -56,8 +61,41 @@
       <button id="eyes" title="Set eye positions (C)" hidden>Set eyes</button>
     </div>
   </footer>
+  <dialog id="sharing" aria-labelledby="shareTitle">
+    <div class="dialog-head">
+      <h2 id="shareTitle">Share an image</h2>
+      <button id="closeShare" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </div>
+    <section id="compose">
+      <div id="choices" role="group" aria-label="Image to share" class="group">
+        <button id="photoChoice" aria-pressed="true">Original photo</button>
+        <button id="artChoice" aria-pressed="false">ASCII image</button>
+      </div>
+      <canvas id="preview" aria-label="Image that will be shared"></canvas>
+      <p>Anyone with the link can view and save this image for 30 days. No sign-in needed.</p>
+      <button class="primary" id="createLink">Create link</button>
+    </section>
+    <section id="shared" hidden>
+      <p id="sharedNote"></p>
+      <input readonly id="link" aria-label="Image link">
+      <div class="share-actions">
+        <a id="view" target="_blank" rel="noopener noreferrer">Open image</a>
+        <button id="copyLink" class="primary">Copy link</button>
+      </div>
+      <button class="remove" id="revoke">Revoke this link</button>
+    </section>
+    <section id="links" hidden>
+      <p>Links created in this browser. Revoking a link stops future views. Saved copies remain.</p>
+      <div id="records"></div>
+    </section>
+    <div id="status" role="status" hidden></div>
+    <button id="manage" hidden>My links</button>
+  </dialog>
   <script src="portrait.js"></script>
   <!-- To use a private my-portrait.js, add its script tag here locally. -->
+  <script src="share.js"></script>
   <script src="animated-ascii.js"></script>
 </body>
 </html>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:,">
+  <title>Shared image</title>
+  <style>
+    body{margin:0;background:#060709;color:#eff4fa;display:grid;place-items:center;height:100vh;height:100dvh;font:16px/1.5 system-ui,sans-serif}
+    img{display:block;max-width:100%;max-height:100vh;max-height:100dvh;object-fit:contain}
+    p{max-width:28rem;text-align:center;margin:24px}
+  </style>
+</head>
+<body>
+  <p id="message">Opening image…</p>
+  <script>
+    "use strict";
+    const message = document.getElementById("message");
+    async function openImage() {
+      const parts = /^#([a-z0-9]+-[\w-]{22})\.([\w-]{43})$/.exec(location.hash);
+      if (!parts) {
+        message.textContent = "This link is incomplete. Ask the sender for the full link.";
+        return;
+      }
+      try {
+        const res = await fetch("/api/image/" + parts[1], { credentials: "omit", cache: "no-store" });
+        if (res.status === 404) {
+          message.textContent = "This image has expired or the sender has revoked the link.";
+          return;
+        }
+        if (!res.ok) throw Error();
+        const data = new Uint8Array(await res.arrayBuffer());
+        const raw = Uint8Array.from(atob(parts[2].replaceAll("-", "+").replaceAll("_", "/") + "="), c => c.charCodeAt(0));
+        const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+        const bytes = await crypto.subtle.decrypt({ name: "AES-GCM", iv: data.subarray(0,12) }, key, data.subarray(12));
+        const header = new Uint8Array(bytes,0,12);
+        const isWebp = String.fromCharCode(...header.slice(0,4),...header.slice(8)) === "RIFFWEBP";
+        const isPng = header[0] === 137 && header[1] === 80 && header[2] === 78 && header[3] === 71;
+        if (!isWebp && !isPng) throw Error();
+        const image = new Image();
+        image.alt = "Shared image";
+        image.src = URL.createObjectURL(new Blob([bytes], { type: isWebp ? "image/webp" : "image/png" }));
+        await image.decode();
+        document.body.replaceChildren(image);
+      } catch {
+        message.textContent = "Couldn’t open this image. Check the full link and your connection.";
+      }
+    }
+    addEventListener("hashchange", () => location.reload());
+    openImage();
+  </script>
+</body>
+</html>
